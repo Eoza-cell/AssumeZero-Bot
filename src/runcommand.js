@@ -7,6 +7,7 @@ const config = require("./config");
 const utils = require("./utils");
 const cutils = require("./configutils");
 const commands = require("./commands");
+const rpdata = require("./rpdata");
 const entities = new Entities();
 let credentials;
 try {
@@ -1678,6 +1679,67 @@ const funcs = {
         const text = cmatch[1];
 
         utils.sendMessage(utils.spongeify(text), threadId);
+    },
+    "rpinfo": (threadId, cmatch, groupInfo) => {
+        const location = groupInfo.location;
+        if (!location) {
+            utils.sendMessage("You are currently in the void. Use 'travel' to go somewhere!", threadId);
+        } else {
+            const region = rpdata.regions.find(r => r.name === location.region);
+            if (!region) return utils.sendMessage("Location error.", threadId);
+            const city = region.cities.find(c => c.name === location.city);
+            if (!city) return utils.sendMessage("Location error.", threadId);
+            utils.sendMessage(`Current Location: ${city.name}, ${region.name}\n\n${city.description}`, threadId);
+        }
+    },
+    "travel": (threadId, cmatch, groupInfo) => {
+        const cityName = cmatch[1] ? cmatch[1].trim() : null;
+        let targetCity, targetRegion;
+
+        if (cityName) {
+            for (const r of rpdata.regions) {
+                const c = r.cities.find(city => city.name.toLowerCase() === cityName.toLowerCase());
+                if (c) {
+                    targetCity = c;
+                    targetRegion = r;
+                    break;
+                }
+            }
+            if (!targetCity) {
+                utils.sendError(`Could not find the city "${cityName}".`, threadId);
+                return;
+            }
+        } else {
+            // Random travel
+            targetRegion = rpdata.regions[Math.floor(Math.random() * rpdata.regions.length)];
+            targetCity = targetRegion.cities[Math.floor(Math.random() * targetRegion.cities.length)];
+        }
+
+        groupInfo.location = {
+            region: targetRegion.name,
+            city: targetCity.name
+        };
+
+        utils.setGroupProperty("location", groupInfo.location, groupInfo, err => {
+            if (!err) {
+                utils.sendMessage(`You have traveled to ${targetCity.name} in ${targetRegion.name}.\n\n${targetCity.description}`, threadId);
+            }
+        });
+    },
+    "explore": (threadId, cmatch, groupInfo) => {
+        const location = groupInfo.location;
+        if (!location) {
+            utils.sendMessage("You are currently in the void. Use 'travel' to go somewhere!", threadId);
+            return;
+        }
+        const region = rpdata.regions.find(r => r.name === location.region);
+        if (!region) return utils.sendMessage("Location error.", threadId);
+        const city = region.cities.find(c => c.name === location.city);
+        if (!city) return utils.sendMessage("Location error.", threadId);
+
+        // Use a beautiful image service
+        const imageUrl = `https://loremflickr.com/800/600/fantasy,city,${encodeURIComponent(city.name)}`;
+        utils.sendFilesFromUrl(imageUrl, threadId, `Exploring ${city.name}...`);
     }
 };
 

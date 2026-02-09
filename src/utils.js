@@ -322,6 +322,7 @@ exports.updateGroupInfo = (threadId, message, callback = () => { }, sendsInit = 
                             info.feeds = {};
                             info.isGroup = data.isGroup;
                             info.richContent = true;
+                            info.location = null;
                         }
                         api.getUserInfo(data.participantIDs, (err, userData) => {
                             if (!err) {

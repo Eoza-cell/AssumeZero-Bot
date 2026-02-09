@@ -972,6 +972,60 @@ exports.categories = {
             }
         }
     },
+    "rp": {
+        "display_name": "RP",
+        "description": "Universal RP commands",
+        "commands": {
+            "rpinfo": {
+                "display_names": ["rp", "location"],
+                "pretty_name": "RP Info",
+                "short_description": "Info about current RP location",
+                "description": "Displays information about your current location in the RP world.",
+                "syntax": "rp (info)",
+                "example": "rp info",
+                "sudo": false,
+                "attachments": false,
+                "user_input": {
+                    "accepts": false,
+                    "optional": false
+                },
+                "regex": /rp(?: info)?/i,
+                "experimental": false
+            },
+            "travel": {
+                "display_names": ["travel", "goto"],
+                "pretty_name": "Travel",
+                "short_description": "Travel to a new city",
+                "description": "Travel to a specified city or a random one if none is provided.",
+                "syntax": "travel ({city})",
+                "example": ["travel Portville", "travel"],
+                "sudo": false,
+                "attachments": false,
+                "user_input": {
+                    "accepts": false,
+                    "optional": false
+                },
+                "regex": /travel(?: (.*))?/i,
+                "experimental": false
+            },
+            "explore": {
+                "display_names": ["explore", "look"],
+                "pretty_name": "Explore",
+                "short_description": "Explore the current location",
+                "description": "Generates a beautiful image of your current location.",
+                "syntax": "explore",
+                "example": "explore",
+                "sudo": false,
+                "attachments": false,
+                "user_input": {
+                    "accepts": false,
+                    "optional": false
+                },
+                "regex": /explore/i,
+                "experimental": false
+            }
+        }
+    },
     "umd": {
         "display_name": "UMD",
         "description": "Commands related to UMD",
